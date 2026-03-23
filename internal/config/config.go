@@ -54,22 +54,31 @@ func Load(path string) (*Config, error) {
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 
 	v.SetEnvPrefix("")
-	v.BindEnv("server.host", "SERVER_HOST")
-	v.BindEnv("server.port", "SERVER_PORT")
-	v.BindEnv("database_url", "DATABASE_URL")
-	v.BindEnv("database_tls", "DATABASE_TLS")
-	v.BindEnv("redis_url", "REDIS_URL")
-	v.BindEnv("redis_tls", "REDIS_TLS")
-	v.BindEnv("redis_password", "REDIS_PASSWORD")
-	v.BindEnv("nats_url", "NATS_URL")
-	v.BindEnv("kafka_brokers", "KAFKA_BROKERS")
-	v.BindEnv("grpc_port", "GRPC_PORT")
-	v.BindEnv("jwt_private_key", "JWT_PRIVATE_KEY")
-	v.BindEnv("jwt_public_key", "JWT_PUBLIC_KEY")
-	v.BindEnv("pgbouncer_enabled", "PGBOUNCER_ENABLED")
-	v.BindEnv("pgbouncer_port", "PGBOUNCER_PORT")
-	v.BindEnv("swagger_enabled", "SWAGGER_ENABLED")
-	v.BindEnv("metrics_port", "METRICS_PORT")
+	for _, binding := range []struct {
+		key string
+		env string
+	}{
+		{key: "server.host", env: "SERVER_HOST"},
+		{key: "server.port", env: "SERVER_PORT"},
+		{key: "database_url", env: "DATABASE_URL"},
+		{key: "database_tls", env: "DATABASE_TLS"},
+		{key: "redis_url", env: "REDIS_URL"},
+		{key: "redis_tls", env: "REDIS_TLS"},
+		{key: "redis_password", env: "REDIS_PASSWORD"},
+		{key: "nats_url", env: "NATS_URL"},
+		{key: "kafka_brokers", env: "KAFKA_BROKERS"},
+		{key: "grpc_port", env: "GRPC_PORT"},
+		{key: "jwt_private_key", env: "JWT_PRIVATE_KEY"},
+		{key: "jwt_public_key", env: "JWT_PUBLIC_KEY"},
+		{key: "pgbouncer_enabled", env: "PGBOUNCER_ENABLED"},
+		{key: "pgbouncer_port", env: "PGBOUNCER_PORT"},
+		{key: "swagger_enabled", env: "SWAGGER_ENABLED"},
+		{key: "metrics_port", env: "METRICS_PORT"},
+	} {
+		if err := v.BindEnv(binding.key, binding.env); err != nil {
+			return nil, fmt.Errorf("bind env %s: %w", binding.key, err)
+		}
+	}
 
 	if err := v.ReadInConfig(); err != nil {
 		return nil, fmt.Errorf("read config: %w", err)

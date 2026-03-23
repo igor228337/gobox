@@ -32,7 +32,7 @@ func GenerateCompose(projectDir string, modules []string) error {
 			defaultGRPCPort := 9081 + index
 			defaultMetricsPort := 2112 + index
 
-			sb.WriteString(fmt.Sprintf(`
+			_, _ = fmt.Fprintf(&sb, `
   %s:
     build:
       context: ./%s
@@ -48,7 +48,7 @@ func GenerateCompose(projectDir string, modules []string) error {
       - "${%s_PORT:-%d}:8080"
       - "${%s_GRPC_PORT:-%d}:%d"
       - "${%s_METRICS_PORT:-%d}:%d"
-`, serviceName, filepath.ToSlash(serviceDir), defaultGRPCPort, defaultMetricsPort, envPrefix, defaultHTTPPort, envPrefix, defaultGRPCPort, defaultGRPCPort, envPrefix, defaultMetricsPort, defaultMetricsPort))
+`, serviceName, filepath.ToSlash(serviceDir), defaultGRPCPort, defaultMetricsPort, envPrefix, defaultHTTPPort, envPrefix, defaultGRPCPort, defaultGRPCPort, envPrefix, defaultMetricsPort, defaultMetricsPort)
 
 			if dependsOn := composeDependsOn(modules); dependsOn != "" {
 				sb.WriteString(dependsOn)
@@ -255,7 +255,7 @@ func composeDependsOn(modules []string) string {
 		if serviceName == "postgres" {
 			condition = "service_healthy"
 		}
-		sb.WriteString(fmt.Sprintf("      %s:\n        condition: %s\n", serviceName, condition))
+		_, _ = fmt.Fprintf(&sb, "      %s:\n        condition: %s\n", serviceName, condition)
 	}
 
 	return sb.String()
@@ -290,7 +290,7 @@ func writePrometheusConfig(projectDir string, serviceDirs []string, isMicroWorks
 		for index, serviceDir := range serviceDirs {
 			serviceName := filepath.Base(serviceDir)
 			metricsPort := 2112 + index
-			sb.WriteString(fmt.Sprintf("  - job_name: %s\n    static_configs:\n      - targets: [\"%s:%d\"]\n", serviceName, serviceName, metricsPort))
+			_, _ = fmt.Fprintf(&sb, "  - job_name: %s\n    static_configs:\n      - targets: [\"%s:%d\"]\n", serviceName, serviceName, metricsPort)
 		}
 	} else {
 		sb.WriteString("  - job_name: api\n    static_configs:\n      - targets: [\"api:2112\"]\n")

@@ -137,7 +137,9 @@ func CreateProject(name string, modules []string) error {
 		"certs/.gitkeep",
 	}
 	for _, gk := range gitkeeps {
-		os.WriteFile(filepath.Join(name, gk), []byte(""), 0o644)
+		if err := os.WriteFile(filepath.Join(name, gk), []byte(""), 0o644); err != nil {
+			return fmt.Errorf("write %s: %w", gk, err)
+		}
 	}
 
 	for _, m := range modules {

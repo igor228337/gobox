@@ -1,0 +1,7 @@
+bin/
+tmp/
+vendor/
+.env
+certs/
+*.swp
+.DS_Store

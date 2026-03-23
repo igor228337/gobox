@@ -1,0 +1,64 @@
+version: '3'
+
+tasks:
+  dev:
+    desc: Start the API server
+    cmds:
+      - go run ./cmd/api
+
+  build:
+    desc: Build API binary
+    cmds:
+      - go build -o bin/api ./cmd/api
+
+  build-cli:
+    desc: Build GoBox CLI
+    cmds:
+      - go build -o bin/gobox ./cmd/gobox
+
+  install:
+    desc: Install GoBox CLI globally
+    cmds:
+      - go install ./cmd/gobox
+
+  infra:
+    desc: Start infrastructure
+    cmds:
+      - docker compose up -d
+
+  infra-down:
+    desc: Stop infrastructure
+    cmds:
+      - docker compose down
+
+  migrate-up:
+    desc: Run pending migrations
+    dotenv: ['.env']
+    cmds:
+      - migrate -path migrations -database "$DATABASE_URL" up
+
+  migrate-down:
+    desc: Rollback last migration
+    dotenv: ['.env']
+    cmds:
+      - migrate -path migrations -database "$DATABASE_URL" down 1
+
+  migrate-create:
+    desc: Create a new migration
+    cmds:
+      - migrate create -ext sql -dir migrations -seq {{.CLI_ARGS}}
+
+  swagger:
+    desc: Generate swagger docs
+    cmds:
+      - swag init -g cmd/api/main.go -o docs
+
+  test:
+    desc: Run all tests
+    cmds:
+      - go test ./...
+
+  lint:
+    desc: Run linter
+    cmds:
+      - golangci-lint run

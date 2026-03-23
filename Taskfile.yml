@@ -1,5 +1,13 @@
 version: '3'
 
+vars:
+  VERSION:
+    sh: git describe --tags --always --dirty 2>/dev/null || echo dev
+  COMMIT:
+    sh: git rev-parse --short HEAD 2>/dev/null || echo none
+  DATE:
+    sh: date -u +%Y-%m-%dT%H:%M:%SZ
+
 tasks:
   dev:
     desc: Start the API server
@@ -14,17 +22,43 @@ tasks:
   build-cli:
     desc: Build GoBox CLI
     cmds:
-      - go build -o bin/gobox ./cmd/gobox
+      - go build -ldflags "-X main.version={{.VERSION}} -X main.commit={{.COMMIT}} -X main.date={{.DATE}}" -o bin/gobox ./cmd/gobox
 
   install:
     desc: Install GoBox CLI globally
     cmds:
-      - go install ./cmd/gobox
+      - go install -ldflags "-X main.version={{.VERSION}} -X main.commit={{.COMMIT}} -X main.date={{.DATE}}" ./cmd/gobox
+
+  install-system:
+    desc: Install GoBox CLI to /usr/local/bin using Task
+    deps: [build-cli]
+    cmds:
+      - sudo install -m 0755 bin/gobox /usr/local/bin/gobox
+
+  uninstall-system:
+    desc: Remove GoBox CLI from /usr/local/bin
+    cmds:
+      - sudo rm -f /usr/local/bin/gobox
 
   infra:
     desc: Start infrastructure
     cmds:
       - docker compose up -d
+
+  compose-up:
+    desc: Start full project in Docker Compose
+    cmds:
+      - docker compose up --build -d
+
+  compose-down:
+    desc: Stop full project in Docker Compose
+    cmds:
+      - docker compose down
+
+  compose-logs:
+    desc: Follow Docker Compose logs
+    cmds:
+      - docker compose logs -f
 
   infra-down:
     desc: Stop infrastructure

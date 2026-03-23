@@ -28,7 +28,8 @@ type Config struct {
 	JWTPrivateKey string `mapstructure:"jwt_private_key"`
 	JWTPublicKey  string `mapstructure:"jwt_public_key"`
 
-	SwaggerEnabled bool `mapstructure:"swagger_enabled"`
+	SwaggerEnabled bool   `mapstructure:"swagger_enabled"`
+	MetricsPort    string `mapstructure:"metrics_port"`
 }
 
 type Server struct {
@@ -47,11 +48,14 @@ func Load(path string) (*Config, error) {
 	v.SetDefault("grpc_port", "9090")
 	v.SetDefault("pgbouncer_port", 6432)
 	v.SetDefault("swagger_enabled", true)
+	v.SetDefault("metrics_port", "2112")
 
 	v.AutomaticEnv()
 	v.SetEnvKeyReplacer(strings.NewReplacer(".", "_"))
 
 	v.SetEnvPrefix("")
+	v.BindEnv("server.host", "SERVER_HOST")
+	v.BindEnv("server.port", "SERVER_PORT")
 	v.BindEnv("database_url", "DATABASE_URL")
 	v.BindEnv("database_tls", "DATABASE_TLS")
 	v.BindEnv("redis_url", "REDIS_URL")
@@ -65,6 +69,7 @@ func Load(path string) (*Config, error) {
 	v.BindEnv("pgbouncer_enabled", "PGBOUNCER_ENABLED")
 	v.BindEnv("pgbouncer_port", "PGBOUNCER_PORT")
 	v.BindEnv("swagger_enabled", "SWAGGER_ENABLED")
+	v.BindEnv("metrics_port", "METRICS_PORT")
 
 	if err := v.ReadInConfig(); err != nil {
 		return nil, fmt.Errorf("read config: %w", err)

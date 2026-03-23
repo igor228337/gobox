@@ -7,10 +7,6 @@ import (
 	"gobox/internal/config"
 
 	_ "gobox/internal/modules/database"
-	_ "gobox/internal/modules/grpc"
-	_ "gobox/internal/modules/kafka"
-	_ "gobox/internal/modules/nats"
-	_ "gobox/internal/modules/redis"
 )
 
 func main() {

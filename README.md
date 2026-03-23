@@ -1,6 +1,7 @@
 # GoBox
 
 [![CI](https://github.com/igor228337/gobox/actions/workflows/ci.yml/badge.svg)](https://github.com/igor228337/gobox/actions/workflows/ci.yml)
+[![Release](https://github.com/igor228337/gobox/actions/workflows/release.yml/badge.svg)](https://github.com/igor228337/gobox/actions/workflows/release.yml)
 
 Modular Go backend framework. Clean Architecture + DDD. Echo v5, Viper, gRPC, PostgreSQL, Redis, NATS, Kafka — all managed through a single CLI.
 
@@ -36,6 +37,18 @@ Reload: `source ~/.bashrc`
 ```bash
 cd GoBox
 go install ./cmd/gobox
+```
+
+Or through Taskfile:
+
+```bash
+task install
+```
+
+To install into `/usr/local/bin`:
+
+```bash
+task install-system
 ```
 
 ### 2. Create a new project
@@ -103,6 +116,12 @@ gobox add auth
 
 ```bash
 gobox remove redis
+```
+
+### Show version
+
+```bash
+gobox version
 ```
 
 ### List modules
@@ -342,6 +361,8 @@ Migration files go to `migrations/` as raw SQL.
 | `task build` | Build API binary to `bin/api` |
 | `task build-cli` | Build GoBox CLI to `bin/gobox` |
 | `task install` | Install GoBox CLI globally |
+| `task install-system` | Install GoBox CLI to `/usr/local/bin/gobox` |
+| `task uninstall-system` | Remove GoBox CLI from `/usr/local/bin/gobox` |
 | `task infra` | Start Docker infrastructure |
 | `task infra-down` | Stop Docker infrastructure |
 | `task migrate-up` | Run database migrations |
@@ -367,6 +388,26 @@ Pipeline steps:
 - `go build ./...`
 
 If you rename the default branch or workflow file, update the badge link at the top of this README.
+
+---
+
+## Release
+
+GitHub Actions release workflow: `.github/workflows/release.yml`
+
+When you push a tag like `v0.1.0`, GitHub Actions will build `gobox` for:
+
+- Linux amd64
+- Linux arm64
+- macOS amd64
+- macOS arm64
+- Windows amd64
+
+Each artifact is attached to the GitHub Release and embeds version metadata visible through:
+
+```bash
+gobox version
+```
 
 ---
 

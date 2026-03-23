@@ -100,6 +100,10 @@ func (a *App) loadModules(ctx context.Context) error {
 			c.SetConfig(a.Config)
 		}
 
+		if ea, ok := mod.(module.EchoAware); ok {
+			ea.SetEcho(a.Echo)
+		}
+
 		a.Logger.Info("initializing module", "name", mod.Name())
 		if err := mod.Init(ctx); err != nil {
 			return fmt.Errorf("init %s: %w", name, err)

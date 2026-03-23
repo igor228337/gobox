@@ -1,0 +1,8 @@
+bin/
+tmp/
+vendor/
+.env
+certs/*.pem
+*.swp
+.DS_Store
+ent/generate.go
